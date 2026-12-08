@@ -40,7 +40,7 @@ PERSONAL_CF = re.compile(r"\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b")
 # a role followed by what looks like a person's name ("RUP: Mario Rossi", "Ing. Anna Bianchi")
 _ROLE = (r"(?:R\.?U\.?P|D\.?E\.?C|RESPONSABILE (?:UNICO )?DEL (?:PROCEDIMENTO|PROGETTO)"
          r"|DIRETTORE (?:DEI LAVORI|DELL'ESECUZIONE(?: DEL CONTRATTO)?)|PROGETTISTA"
-         r"|ING|ARCH|GEOM|DOTT(?:\.?SSA)?|SIG(?:\.?RA)?|AVV)\b\.?")
+         r"|ING|ARCH|GEOM|DOTT(?:\.?SSA)?|PROF(?:\.?SSA)?|SIG(?:\.?RA)?|AVV)\b\.?")
 _STOP = (r"(?!(?:PER|DI|DEL|DELLA|DELLO|DELLE|DEI|DEGLI|E|ED|IL|LA|LO|I|GLI|LE|A|AL|ALLA|IN|CON|SU|DA|DAL|CHE"
          r"|NEL|NELLA|N|NR|NUMERO|ART|COMUNE|SERVIZI?|LAVORI|FORNITURA|ASILO)\b)")
 _WORD = _STOP + r"[A-ZÀ-Ý][A-Za-zà-ÿ'’]+"
