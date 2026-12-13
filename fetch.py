@@ -148,7 +148,7 @@ def slim(item, template):
         "oggetto": subject(T.get("metadata", {})),
         "ente": [{"nome": s.get("denominazione_amministrazione"), "cf": s.get("codice_fiscale")} for s in sa],
         "procedura": gen.get("tipo_procedura_aggiudicazione"),
-        "documenti": gen.get("documenti_di_gara_link"),
+        "documenti": (gen.get("documenti_di_gara_link") or "").strip() or None,
         "ted": T.get("metadata", {}).get("link_eform_ted"),
         "lotti": lots,
     }

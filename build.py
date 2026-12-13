@@ -163,7 +163,10 @@ def sda(n):
     return n.get("scheda") == "ISDA1"
 
 
+RISTRETTA_NOTE = " (in una procedura ristretta di solito è il termine per chiedere di partecipare: le offerte arrivano dopo, su invito)"
 SDA_NOTE = " (fine del sistema dinamico di acquisizione: si può chiedere di entrare fino ad allora)"
+# PVL "criteri_aggiudicazione" per lot (art. 108 d.lgs. 36/2023); shown on the page (audit 13 Dec 2026: bidders need it)
+CRITERIO = {"Qualità": "criterio: qualità/prezzo", "Prezzo": "criterio: prezzo più basso", "Costo": "criterio: costo"}
 LOW_VALUE = 100  # below this a total is usually a placeholder (1 €, 0,01 €) for concessions and free conventions
 
 
@@ -241,6 +244,9 @@ def clean(n):
     for l in n["lotti"]:
         l["descrizione"] = redact(html.unescape(l["descrizione"])) if l["descrizione"] else l["descrizione"]
         l["regione"], l["prov"] = geo.place(l["comune"], l["provincia"])  # so geo.py fixes apply to stored notices
+    for k in ("documenti", "ted"):
+        # some entities type the link with spaces around it (audit 13 Dec 2026: "?id=AT3966 " broke the href)
+        n[k] = n[k].strip() or None if isinstance(n.get(k), str) else n.get(k)
     for x in n["ente"]:
         # ANAC's registry loses "°" in names like "2° REPARTO GENIO": it arrives as "2? REPARTO"
         x["nome"] = re.sub(r"\b(\d+)\? ", "\\1° ", x["nome"]) if x["nome"] else x["nome"]
@@ -453,7 +459,7 @@ def write_notice_pages(outdir, notices, now):
                 ("Appalto riservato", "Sì, secondo l'oggetto (per esempio a cooperative sociali, art. 61 d.lgs. 36/2023): chi può partecipare lo dice il bando." if reserved(n) else None),
                 ("Ente", ente), ("Procedura", n["procedura"]),
                 ("Pubblicato", day(n["pubblicato"]) if n["pubblicato"] else None),  # PVL gives a date only; its time is a placeholder
-                ("Scadenza", when(n["scadenza"]) + (SDA_NOTE if sda(n) else "") if n["scadenza"] else "non indicata"),
+                ("Scadenza", when(n["scadenza"]) + (SDA_NOTE if sda(n) else RISTRETTA_NOTE if n["procedura"] == "Ristretta" else "") if n["scadenza"] else "non indicata"),
                 ("Valore stimato", value_text(total)),
                 ("Luogo", ", ".join(places) + (f" ({', '.join(regs)})" if regs else "") if places else ", ".join(regs) or None),
                 ("CIG", ", ".join(l["cig"] for l in lots if l["cig"]) if len(lots) <= 3 else None)]
@@ -467,6 +473,7 @@ def write_notice_pages(outdir, notices, now):
                        else e(l["cpv"]) if l["cpv"] else "")
                 bits = [e(x) for x in [l["natura"], soa(l), euro(l["valore"]) if l["valore"] else None,
                                        f"CIG {l['cig']}" if l["cig"] else None,
+                                       CRITERIO.get(l.get("criterio")),
                                        geo.comune_name(l["comune"]) if l["comune"] else None,
                                        "annullato" if l["annullato"] else None] if x]
                 text = l["descrizione"] if l["descrizione"] and l["descrizione"] != n["oggetto"] else ""
@@ -479,8 +486,9 @@ def write_notice_pages(outdir, notices, now):
             links.append(f'<a class="btn ghost" href="{e(n["documenti"])}">Documenti di gara</a>')
         if n["ted"]:
             links.append(f'<a class="btn ghost" href="{e(n["ted"])}">Avviso europeo (TED)</a>')
-        doc_note = ("<p class=\"small\">Il link ai documenti di gara è quello indicato dall'ente nell'avviso: a volte porta alla home o al login della sua piattaforma, non direttamente alla gara.</p>\n"
-                    if n["documenti"] else "")
+        doc_note = ("<p class=\"small\">Il link ai documenti di gara è quello indicato dall'ente nell'avviso: a volte porta alla home o al login della sua piattaforma, non direttamente alla gara."
+                    + (f" Se succede, cerca la gara sulla piattaforma con il CIG {e(lots[0]['cig'])}." if lots and lots[0]["cig"] else "")
+                    + "</p>\n" if n["documenti"] else "")
         follow = [f'<a class="pill" href="../provincia/{slug(pv)}.html">Bandi aperti in {e(prov_name(pv))}</a>' for _, pv in provs[:4]]
         follow += [f'<a class="pill" href="../regione/{slug(r)}.html">Bandi aperti in {e(r)}</a>' for r in regs[:3] if len(provs) != 1]
         follow += [f'<a class="pill" href="../settore/{d}.html">Settore: {e(short(CPV_DIVISIONS[d], 50))}</a>' for d in divs[:3]]
