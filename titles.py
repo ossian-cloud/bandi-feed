@@ -70,7 +70,7 @@ ACRONYMS = {"ASL", "ASP", "AOU", "ASST", "ATS", "AUSL", "ULSS", "IRCCS", "INPS",
             "INFN", "INAF", "ISS", "ERSU", "ATO", "TARI", "IMU", "CRI", "ZSC", "ZPS", "SPA", "SRL", "SCARL", "UE", "ATI",
             "RTI", "RUP", "DL", "PEC", "SIT", "NUE", "CSE", "CSP", "PFTE", "UOC", "UOS", "TAC", "RMN", "PET", "CUAF", "SPV", "CIPE", "CIPESS",
             "RCA", "RCT", "RCO", "IVA", "PSC", "OEPV", "CER", "CAM", "DUVRI", "CSA", "PEF", "PNC", "FEASR", "FEAMPA", "ZTL",
-            "GNL", "SPID", "CIE"}
+            "GNL", "SPID", "CIE", "TUEL", "CCNL"}
 
 
 def upperish(s):
