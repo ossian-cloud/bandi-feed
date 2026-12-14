@@ -43,11 +43,17 @@ _ROLE = (r"(?:R\.?U\.?P|D\.?E\.?C|RESPONSABILE (?:UNICO )?DEL (?:PROCEDIMENTO|PR
          r"|ING|ARCH|GEOM|DOTT(?:\.?\s?SSA)?|PROF(?:\.?\s?SSA)?|SIG(?:\.?\s?RA)?|AVV)\b\.?")
 _STOP = (r"(?!(?:PER|DI|DEL|DELLA|DELLO|DELLE|DEI|DEGLI|E|ED|IL|LA|LO|I|GLI|LE|A|AL|ALLA|IN|CON|SU|DA|DAL|CHE"
          r"|NEL|NELLA|N|NR|NUMERO|ART|COMUNE|SERVIZI?|LAVORI|FORNITURA|ASILO)\b)")
-_WORD = _STOP + r"[A-ZÀ-Ý][A-Za-zà-ÿ'’]+"
-PERSONAL_NAME = re.compile(r"(?<![A-Za-z])(?i:" + _ROLE + r")\s*[:\-–]?\s*" + _WORD + r"\s+" + _WORD)
+# nouns are not names: "RUP. PRENOTAZIONE DI SPESA" (audit 14 Dec 2026, once particles were allowed)
+_NOUN = r"(?![A-Za-zÀ-ÿ'’]+(?:ZIONE|zione|ZIONI|zioni|MENTO|mento|MENTI|menti|ITÀ|ità)\b)"
+_WORD = _STOP + _NOUN + r"[A-ZÀ-Ý][A-Za-zà-ÿ'’]+"
+# surname particles ("RUP: MARIO DI ROSSI" was published whole: _STOP refuses DI as a second word; audit 14 Dec 2026)
+_PART = r"(?:(?:DI|DE|DEL|DELLA|DELLO|DA|DAL|LO|LA|LI|Di|De|Del|Della|Lo|La|Da|Dal)\s+|D['’]\s*)?"
+# a lot number between role and name ("DEC LOTTO 1 Mario Rossi", audit 14 Dec 2026)
+_LOT = r"(?:\s*(?i:LOTTO\s*(?:N\.?\s*)?)\d+)?"
+PERSONAL_NAME = re.compile(r"(?<![A-Za-z])(?i:" + _ROLE + r")" + _LOT + r"\s*[:\-–]?\s*" + _WORD + r"\s+" + _PART + _WORD)
 # the same, for redaction: the role stays, the name goes (two words, a third only if a lowercase word doesn't follow it,
 # so "RUP Mario Rossi Realizzazione del ..." keeps "Realizzazione")
-_NAME_SPAN = re.compile(r"(?<![A-Za-z])((?i:" + _ROLE + r")\s*[:\-–]?\s*)" + _WORD + r"\s+" + _WORD
+_NAME_SPAN = re.compile(r"(?<![A-Za-z])((?i:" + _ROLE + r")" + _LOT + r"\s*[:\-–]?\s*)" + _WORD + r"\s+" + _PART + _WORD
                         + r"(?:\s+" + _WORD + r"(?![A-Za-zà-ÿ'’])(?!\s+[a-zà-ÿ]))?")
 ROME = zoneinfo.ZoneInfo("Europe/Rome")
 
@@ -144,7 +150,7 @@ RESERVED = re.compile(r"riservat[oa]\b[^.;]{0,40}?(cooperativ|art\.?\s*61|operat
                       r"|\bart\.?\s*61\b[^.;]{0,15}d\.?\s*lgs\.?[^.;]{0,8}36\b|cooperative sociali di tipo b"
                       # also to disadvantaged workers (l. 381/91) or to third-sector bodies (audit 13 Nov 2026)
                       r"|riservat[oa]\b[^.;]{0,40}?(persone svantaggiate|organizzazioni di volontariato|associazioni di promozione sociale"
-                      r"|enti del terzo settore)", re.I)
+                      r"|(?:enti|soggetti) del terzo settore)", re.I)
 
 
 def reserved(n):
